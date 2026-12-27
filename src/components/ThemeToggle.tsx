@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { setSettings } from "@/lib/settings";
 
-/** Follows the system until clicked, then remembers the choice. */
+/** The site starts in light mode. A click switches it and the choice is remembered. */
 export function ThemeToggle({ order }: { order: number }) {
   return (
     <button

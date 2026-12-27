@@ -1,6 +1,6 @@
 /** Everything the debug menu can change. These defaults are what visitors see. */
 export const defaults = {
-  theme: "system" as "system" | "light" | "dark",
+  theme: "light" as "system" | "light" | "dark",
   pillsOnHover: true,
   tilt: 4,
   shine: true,
@@ -24,6 +24,8 @@ function apply(s: Settings) {
   const html = document.documentElement;
   const dark = s.theme === "dark" || (s.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   html.dataset.theme = dark ? "dark" : "light";
+  // Colour of the browser's own bar on phones
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#131416" : "#fafafa");
   html.dataset.pills = s.pillsOnHover ? "hover" : "always";
   html.dataset.shine = s.shine ? "on" : "off";
   html.dataset.bottomBlur = s.bottomBlur ? "on" : "off";

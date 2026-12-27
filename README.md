@@ -23,7 +23,8 @@ Commit `public/media` and `src/content/local-media.json`. The site then uses you
 
 1. Push this folder to a GitHub repository.
 2. In Vercel, choose Add New > Project and import the repository.
-3. Keep the detected Next.js settings and deploy. No environment variables are needed.
+3. If this project sits in a subfolder of the repository, set Root Directory to that folder.
+4. Deploy. `vercel.json` selects Next.js, and no environment variables are needed.
 
 ## Debug menu
 
