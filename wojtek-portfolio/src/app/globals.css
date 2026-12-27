@@ -1,0 +1,393 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --color-paper: #fafafa;
+  --color-ink: #202124;
+  --color-body: #292c35;
+  --color-soft: #616263;
+  /* Darker than the Webflow #a3a4a5 so small grey text stays readable */
+  --color-muted: #75777b;
+  --color-line: #e2e4e7;
+  /* Strongest text, raised surfaces, soft pills */
+  --color-strong: #000;
+  --color-raised: #fff;
+  --color-tag: #1718190d;
+  --color-night: #202226;
+  --color-mist: #edeff3;
+  --ease-pop: cubic-bezier(0.175, 0.954, 0.339, 1.457);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A real spring: overshoots by about 15%, then settles */
+  --ease-spring: linear(0, 0.08, 0.267, 0.495, 0.715, 0.898, 1.029, 1.109, 1.144, 1.145, 1.124, 1.092, 1.058, 1.028, 1.005, 0.989, 0.981, 0.978, 0.98, 0.984, 0.989, 0.994, 0.998, 1.001, 1.002, 1.003, 1.003, 1.003, 1);
+  --ease-float: cubic-bezier(0.2, 1.12, 0.3, 1);
+}
+
+/* Mouse users on tablet size and up get the hover effects; everyone else sees the text directly. */
+@custom-variant mouse (@media (hover: hover) and (min-width: 768px));
+@custom-variant touch (@media (hover: none), (max-width: 767.98px));
+
+:root {
+  --col: 740px;
+  --dash: #c3c5c9;
+  --btn: #202124;
+  --btn-hover: #484a50;
+  --dot: #17181a;
+  --dot-text: #fff;
+  --dot-ring: #ffffffd9;
+  --hue-1: #4b2be0; --hue-2: #c21fc9; --hue-3: #e8432c; --hue-4: #0b7fd6;
+  color-scheme: light;
+}
+
+/* Tiles keep their light backgrounds in dark mode, because the artwork inside is drawn on light grey */
+:root[data-theme="dark"] {
+  --color-paper: #131416;
+  --color-ink: #f1f2f4;
+  --color-body: #d3d5da;
+  --color-soft: #a6a9b0;
+  --color-muted: #8d9199;
+  --color-line: #32343a;
+  --color-strong: #fff;
+  --color-raised: #1f2125;
+  --color-tag: #ffffff17;
+  --dash: #5b5e66;
+  --btn: #2d2f35;
+  --btn-hover: #44474f;
+  --dot: #f4f4f6;
+  --dot-text: #131416;
+  --dot-ring: #131416cc;
+  --hue-1: #9d8bff; --hue-2: #f07cf5; --hue-3: #ff8a72; --hue-4: #5cb6ff;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { overflow-x: clip; background: var(--color-paper); scroll-padding-top: 88px; }
+  body { color: var(--color-body); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  ::selection { background: var(--color-strong); color: var(--color-paper); }
+  button, [role="tab"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; border-radius: 8px; }
+}
+
+@layer components {
+  /* The 740px reading column, centred, with room for the side menu on narrower laptops */
+  .column { width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative; }
+  .side-menu { left: max(28px, calc(50vw - var(--col) / 2 - 295px)); }
+  .frame-line { position: fixed; inset-block: 0; border-left: 1px dashed var(--color-line); pointer-events: none; display: none; }
+  @media (min-width: 1024px) and (max-width: 1329.98px) {
+    .column { width: min(var(--col), 100vw - 270px); margin-inline: 210px auto; }
+  }
+  @media (min-width: 1330px) {
+    .frame-line { display: block; }
+    .frame-line.is-left { left: calc(50vw - var(--col) / 2 - 191px); }
+    .frame-line.is-right { left: calc(50vw + var(--col) / 2 + 110px); }
+  }
+
+  /* Short dashes in the margin beside headings */
+  .ticks::before, .ticks::after { content: ""; position: absolute; left: -24px; width: 16px; border-top: 1px dashed var(--color-line); }
+  .ticks::before { top: 0; }
+  .ticks::after { bottom: 0; }
+  @media (max-width: 1023.98px) { .ticks::before, .ticks::after { display: none; } }
+
+  /* Dashed lines: along both edges of a tile row, between talks, and across the page between sections */
+  .row-lines, .note-grid { position: relative; isolation: isolate; }
+  .row-lines::before, .row-lines::after, .note-grid > li::before, .note-grid > li:last-child::after, .talk-line + .talk-line::before, .section-line::before {
+    content: ""; position: absolute; z-index: -1; left: -2%; width: 104%; border-top: 1px dashed var(--color-line); pointer-events: none;
+  }
+  .row-lines::before { top: 0; }
+  .row-lines::after { bottom: 0; }
+  .note-grid > li, .section-line { position: relative; }
+  .note-grid > li::before { top: 0; }
+  .note-grid > li:last-child::after { bottom: 0; }
+  .talk-line + .talk-line::before { top: -40px; }
+  .section-line::before { top: 64px; z-index: 0; }
+  @media (min-width: 768px) {
+    /* Two notes share a row, so one line spans both */
+    .note-grid > li:nth-child(even)::before { content: none; }
+    .note-grid > li:nth-child(odd)::before { left: calc(-4% - 0.32px); width: calc(208% + 16.64px); }
+    .note-grid > li:last-child::after { left: auto; right: calc(-4% - 0.32px); width: calc(208% + 16.64px); }
+  }
+  @media (min-width: 1024px) { .section-line::before { top: 100px; } }
+  @media (min-width: 1330px) { .section-line::before { left: -191px; width: calc(var(--col) + 301px); } }
+
+  /* The dashed stroke every clickable text gets on hover */
+  .dash, .text-link a:not(.note) { outline: 1px dashed transparent; outline-offset: 0; border-radius: 12px; transition: all 0.35s var(--ease-float); }
+  .dash:hover, .text-link a:not(.note):hover { outline-color: var(--dash); outline-offset: 7px; color: var(--color-strong) !important; /* over the grey text classes */ }
+  .text-link a:not(.note):hover { outline-offset: 4px; }
+  .dash:active { transform: scale(0.94); }
+  .dash-ring:hover { outline: 1px dashed var(--dash); outline-offset: 4px; }
+  .dash:focus-visible, .text-link a:focus-visible, .dash-ring:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+
+  .dark-btn {
+    background: var(--btn); color: #fff; border-radius: 12px; outline: 0 dashed #9b9baf; transition: all 0.2s var(--ease-pop);
+    box-shadow: 0 3px 3px -1px #20212433, inset 0 0 0 1px #000c, inset 0 1.5px 1px #ffffff80;
+  }
+  .dark-btn:hover { background: var(--btn-hover); outline: 1px dashed #9b9baf; outline-offset: 2px; }
+  .dark-btn:active { transform: scale(0.92); }
+  .dark-btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+
+  .text-link a { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; }
+
+  /* Soft fade at the bottom of the window */
+  .bottom-blur {
+    position: fixed; inset: auto 0 0; height: 72px; z-index: 30; pointer-events: none; backdrop-filter: blur(6px);
+    mask-image: linear-gradient(transparent, #000 70%); background: linear-gradient(transparent, color-mix(in srgb, var(--color-paper) 70%, transparent));
+  }
+
+  /*
+   * The name-drawing animation. Sizes are in em of the heading, measured on the original site at 48px,
+   * so the drawn letters land on the real ones at every size.
+   */
+  .hero-lottie { position: absolute; left: -2.253em; top: 50%; width: 11.708em; aspect-ratio: 560 / 400; translate: 0 calc(-50% - 0.059em); pointer-events: none; }
+  .letter-pop { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+  .letter-pop > span { position: absolute; line-height: normal; white-space: pre; }
+  [data-theme="dark"] .hero-lottie { filter: invert(1) hue-rotate(180deg); }
+
+  /* Theme helpers */
+  [data-theme="dark"] .only-light, :root:not([data-theme="dark"]) .only-dark { display: none; }
+  [data-theme="dark"] .mono-logo { filter: invert(1); }
+  [data-theme="dark"] .ey-logo { filter: invert(1) hue-rotate(180deg); }
+
+  /* Debug menu switches */
+  [data-guides="off"] .frame-line { display: none; }
+  [data-guides="off"] :is(.ticks, .row-lines, .section-line, .talk-line, .note-grid > li)::before, [data-guides="off"] :is(.ticks, .row-lines, .note-grid > li)::after { display: none; }
+  [data-bottom-blur="off"] .bottom-blur { display: none; }
+  .debug input[type="range"] { display: block; width: 100%; height: 20px; accent-color: #fff; }
+  .debug input[type="checkbox"] { appearance: none; position: relative; width: 36px; height: 21px; border-radius: 99px; background: #ffffff2e; transition: background 0.2s; }
+  .debug input[type="checkbox"]::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 15px; border-radius: 50%; background: #fff; transition: translate 0.25s var(--ease-glide), background 0.2s; }
+  .debug input[type="checkbox"]:checked { background: #fff; }
+  .debug input[type="checkbox"]:checked::after { translate: 15px 0; background: #17181a; }
+  .debug :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* Work and case cards */
+  .grid-row { display: grid; gap: 16px; }
+  .card { display: flex; flex-direction: column; min-width: 0; }
+  .card-box {
+    position: relative; flex: 1; overflow: hidden; isolation: isolate; border-radius: 28px; background: #f0f0f2;
+    transition: border-radius 0.25s var(--ease-glide), box-shadow 0.25s ease-out, transform 0.25s var(--ease-glide);
+  }
+  .card-box::before { content: ""; display: block; padding-top: var(--ratio, 100%); }
+  .card-box::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px #0000000d; }
+  @media (min-width: 768px) {
+    .grid-row { grid-template-columns: var(--cols, 1fr); }
+    .card-box { border-radius: 40px; }
+    .card.fills .card-box::before { padding-top: 0; }
+    .card.tall-left { grid-area: 1 / 1 / 3 / 2; }
+    .card.tall-right { grid-area: 1 / 2 / 3 / 3; }
+  }
+  /*
+   * Work cards. On hover the frame opens 2% on every side while the artwork keeps its exact size,
+   * so more of it shows. .card-window is always the opened size and is only masked down at rest.
+   */
+  .card-box.is-open { overflow: visible; background: none; --radius: 28px; --open: 0.65s var(--ease-glide); }
+  .card-box.is-open::after { content: none; }
+  .card-tilt { position: absolute; inset: 0; container-type: size; }
+  .card-window { position: absolute; inset: -2%; overflow: hidden; background: #f0f0f2; clip-path: inset(1.923% round var(--radius)); transition: clip-path var(--open); }
+  .card-art, .card-layer { position: absolute; inset: 1.923%; }
+  .card-art.is-video { inset: 0; }
+  .card-edge, .card-shadow { position: absolute; inset: -2%; border-radius: var(--radius); pointer-events: none; }
+  .card-edge, .card-shadow { scale: 0.9615; }
+  .card-edge { box-shadow: inset 0 0 0 1px #0000000d; transition: scale var(--open); }
+  .card-shadow { opacity: 0; box-shadow: 0 40px 80px 40px #0000001a, 0 40px 32px -20px #0003; transition: scale var(--open), opacity 0.6s ease-out; }
+  /*
+   * Light on the tilted card, following the cursor: a bright spot, shadow on the far side (this is what
+   * makes the light visible on near-white artwork) and a glint along the rim. All sit below the text.
+   */
+  .card-shade, .card-shine, .card-rim { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.6s ease-out; }
+  .card-shade, .card-shine { inset: 0; }
+  .card-shade { mix-blend-mode: multiply; background: radial-gradient(circle farthest-corner at var(--light-x, 50%) var(--light-y, 50%), #2e323a00 25%, #2e323a2b 100%); }
+  .card-shine { background: radial-gradient(circle var(--shine-size, 640px) at var(--light-x, 50%) var(--light-y, 50%), #ffffff57, #ffffff24 38%, #fff0 100%); }
+  .card-rim {
+    inset: -2%; padding: 1.5px; border-radius: var(--radius);
+    background: radial-gradient(circle calc(var(--shine-size, 640px) * 0.8) at var(--light-x, 50%) var(--light-y, 50%), #fff, #ffffff80 45%, #fff0 100%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  :root:not([data-shine="off"]) .card-tilt[data-lit] :is(.card-shade, .card-shine, .card-rim) { opacity: 1; }
+  /*
+   * The block is laid out open and pushed down by its own height (tags + text); the tags are pulled back up
+   * by theirs. So at rest the tags sit at the bottom and the text waits below the tile. Only transforms move.
+   */
+  .card-info { translate: 0 100%; }
+  .card-tags { translate: 0 -100%; }
+  /*
+   * Default: pills and text wait together, invisible and blurred, 20% of their height below their final place.
+   * With pills always on, only the text waits. Touch screens can't hover, so there the pills always show.
+   */
+  @media (hover: hover) and (min-width: 768px) {
+    .card-copy, :root:not([data-pills="always"]) .card-tags { opacity: 0; filter: blur(10px); }
+    :root[data-pills="always"] .card-copy { translate: 0 -80%; }
+    :root:not([data-pills="always"]) .card-tags { translate: 0 0; }
+    :root:not([data-pills="always"]) .card-info { translate: -2cqw calc(2cqh + 20%); }
+  }
+  .card-logo { transition: translate var(--open); }
+  .card-info { transition: translate var(--text-in); }
+  /* Text and pills on hover, here and in the case studies: how long they rise, and how long they fade and sharpen */
+  .card { --text-in: 0.32s var(--ease-glide); --text-fade: 0.2s ease-out; }
+  .card:is(:hover, :focus-visible) { --text-fade: 0.26s ease-out; }
+  .card-copy, .card-tags { transition: translate var(--text-in), opacity var(--text-fade), filter var(--text-fade); }
+  /*
+   * The blur covers the whole tile and grows from zero. Fading in a masked backdrop-filter instead makes
+   * Chrome drop the mask for a few frames, which shows as a hard edge across the tile.
+   */
+  .card-veil { position: absolute; inset: 0; backdrop-filter: blur(0); transition: backdrop-filter 0.55s ease-out; }
+  .card-veil::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease-out; background: linear-gradient(#f0f0f200 25%, #f0f0f2f2 75%); }
+  .card-veil.is-dark::after { background: linear-gradient(#17181900 25%, #171819e6 75%); }
+  @media (min-width: 768px) { .card-box.is-open { --radius: 40px; } }
+  @media (hover: hover) and (min-width: 768px) {
+    .card:has(.is-open) { position: relative; }
+    .card:has(.is-open):is(:hover, :focus-visible) { z-index: 10; }
+    .card:is(:hover, :focus-visible) .card-window { clip-path: inset(0 round var(--radius)); }
+    .card:is(:hover, :focus-visible) :is(.card-edge, .card-shadow) { scale: 1; }
+    .card:is(:hover, :focus-visible) .card-logo { translate: -2cqw -2cqh; }
+    :root .card:is(:hover, :focus-visible) .card-info { translate: -2cqw 2cqh; }
+    .card:is(:hover, :focus-visible) .card-veil { backdrop-filter: blur(6px); }
+    .card:is(:hover, :focus-visible) .card-veil::after { opacity: 1; }
+    .card:is(:hover, :focus-visible) .card-tags { translate: 0 0; }
+    .card:is(:hover, :focus-visible) .card-copy, :root .card:is(:hover, :focus-visible) .card-tags { opacity: 1; filter: blur(0); }
+    :root[data-pills] .card:is(:hover, :focus-visible) .card-copy { translate: 0 0; }
+    .card:is(:hover, :focus-visible) .card-shadow { opacity: 1; }
+    .card-tilt { transition: scale 0.45s var(--ease-glide); }
+    :is(a, [role="button"]).card:active .card-tilt { scale: 0.96; }
+  }
+  .card:focus-visible { border-radius: 40px; }
+
+  /* Mouse pointer: a triangle that grows into a pill (the shape is drawn in Cursor.tsx). */
+  .has-cursor, .has-cursor * { cursor: none !important; }
+  .cursor { position: fixed; left: 0; top: 0; z-index: 110; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .cursor[data-visible="true"] { opacity: 1; }
+  .cursor-body { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: scale 0.3s var(--ease-glide); }
+  .cursor-body svg { display: block; overflow: visible; filter: drop-shadow(0 5px 7px #0000004d); }
+  .cursor-body path { fill: var(--dot); stroke: var(--dot-ring); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+  .cursor-clip { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+  .cursor[data-pressed="true"] .cursor-body { scale: 0.86; }
+  .cursor-label { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--dot-text); font-size: 13px; line-height: 1; letter-spacing: -0.2px; opacity: 0; filter: blur(4px); transition: opacity 0.2s, filter 0.2s; }
+  .cursor-body[data-open="true"] .cursor-label { opacity: 1; filter: none; transition: opacity 0.35s 0.1s, filter 0.35s 0.1s; }
+
+  /* Case study tiles on hover: the artwork blurs (same full-tile approach as .card-veil) and the caption rises into focus */
+  .case-blur, .case-caption { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .case-blur { backdrop-filter: blur(0); transition: backdrop-filter 0.55s ease-out; }
+  /* Same type and motion as the description on the home page tiles */
+  .case-caption { display: flex; align-items: flex-end; color: #292c35; }
+  .case-caption::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease-out; background: linear-gradient(#edeff31a, #edeff3e6 68%); }
+  .case-caption.is-dark { color: #fff; }
+  .case-caption.is-dark::before { background: linear-gradient(#2022261a, #202226e6 68%); }
+  .case-caption p { position: relative; max-width: 680px; padding: 20px; font-size: 14px; line-height: 1.3; translate: 0 20%; opacity: 0; filter: blur(10px); transition: translate var(--text-in), opacity var(--text-fade), filter var(--text-fade); }
+  @media (hover: hover) and (min-width: 768px) {
+    .card:hover .case-blur { backdrop-filter: blur(var(--tile-blur, 8px)); }
+    .card:hover .case-caption::before { opacity: 1; }
+    .card:hover .case-caption p { translate: 0 0; opacity: 1; filter: blur(0); }
+  }
+
+  /* "What was left out" tiles */
+  .note { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 270px; padding: 24px; border-radius: 28px; background: var(--color-tag); box-shadow: inset 0 0 0 1px #0000000a; transition: scale 0.5s var(--ease-glide), background 0.4s; }
+  .note-emoji { width: fit-content; font-size: 40px; line-height: 1; transform-origin: 50% 100%; transition: transform 0.6s var(--ease-pop); }
+  .note p::first-letter { text-transform: uppercase; }
+  .note.is-cta { background: var(--btn); color: #fff; }
+  @media (min-width: 768px) { .note { padding: 28px; border-radius: 40px; } }
+  @media (hover: hover) {
+    .note:hover { scale: 1.015; }
+    .note:hover .note-emoji { transform: translateY(-6px) rotate(-8deg) scale(1.12); }
+    .note.is-cta:hover { background: var(--btn-hover); }
+  }
+
+  /* Cards that open from the underlined words in the bio */
+  .peek { white-space: nowrap; text-decoration: underline dotted #a9abb0; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+  /* Tinted through its background, not its opacity: a half-transparent blur would let the sharp page show through */
+  .peek-veil { position: fixed; inset: 0; z-index: 80; pointer-events: none; background: color-mix(in srgb, var(--color-paper) 0%, transparent); backdrop-filter: blur(0); transition: background-color 0.18s ease-out, backdrop-filter 0.18s ease-out; }
+  .peek-veil[data-open="true"] { background: color-mix(in srgb, var(--color-paper) var(--dim, 50%), transparent); backdrop-filter: blur(var(--back-blur, 4px)); }
+  .peek-word, .peek-card { position: absolute; z-index: 90; pointer-events: none; }
+  .peek-word { z-index: 85; color: var(--color-ink); transition: opacity 0.12s; }
+  .peek-word::after { content: ""; position: absolute; inset: 0; }
+  .peek-word > span { border-radius: 10px; outline: 1px dashed var(--dash); outline-offset: 5px; }
+  /* Pops in at nearly full size and swings into its tilt, rather than growing out of the word */
+  .peek-card {
+    overflow: hidden; border-radius: 32px; background: #2b2c30; rotate: 4deg;
+    animation: peek 0.34s var(--ease-spring) backwards, fade 0.05s linear backwards;
+    transition: scale 0.12s ease-out, rotate 0.12s ease-out, opacity 0.1s linear;
+    box-shadow: 0 20px 5px -16px #0000001a, 0 56px 48px -24px #0003, 0 40px 24px -20px #0000001a;
+  }
+  .peek-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .peek-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff3; }
+  /* Shades the top of the picture so white text stays readable */
+  .peek-card p { position: relative; padding: 18px 20px 56px; color: #fff; font-size: 16px; line-height: 1.3; letter-spacing: -0.6px; background: linear-gradient(#00000080, #0000004d 60%, #0000); }
+  .peek-word[data-open="false"], .peek-card[data-open="false"] { opacity: 0; }
+  .peek-card[data-open="false"] {
+    scale: 0.96; rotate: 1deg;
+  }
+
+  /* "Learn more": room opens up and each part blurs in and moves up, like the page load (.rise) */
+  .more { display: grid; grid-template-rows: 0fr; visibility: hidden; scroll-margin-top: 18vh; transition: grid-template-rows 0.6s var(--ease-glide), visibility 0s 0.6s; }
+  .more > div { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
+  .more-item { opacity: 0; transform: translateY(18px); filter: blur(10px); transition: opacity 0.25s ease-out, transform 0.4s var(--ease-glide), filter 0.25s ease-out; }
+  .more[data-open="true"] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.8s var(--ease-glide), visibility 0s; }
+  .more[data-open="true"] .more-item { opacity: 1; transform: none; filter: none; transition: opacity 1s var(--ease-glide), transform 1s var(--ease-glide), filter 1s var(--ease-glide); transition-delay: calc(var(--i, 0) * 110ms); }
+
+  /* Modal for tiles without a case study */
+  .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--color-paper) 60%, transparent); backdrop-filter: blur(10px); overscroll-behavior: contain; touch-action: none; animation: fade 0.2s ease-out; transition: opacity 0.16s ease-out; }
+  .modal-box { width: min(440px, 100%); padding: 32px; border-radius: 40px; background: var(--color-raised); outline: none; box-shadow: inset 0 0 0 1px var(--color-line), 0 56px 80px -24px #0000004d, 0 24px 32px -16px #0000001f; animation: modal-in 0.35s var(--ease-float); transition: scale 0.16s ease-out; }
+  .modal[data-leaving="true"] { opacity: 0; }
+  .modal[data-leaving="true"] .modal-box { scale: 0.96; }
+
+  .very { white-space: nowrap; color: var(--hue-1); }
+  .very > span { display: inline-block; }
+
+  /*
+   * Talk pictures, fanned around the talk on wide screens. They pop in one after another from left to right
+   * (--n is the place in line) with a springy overshoot, and swell slightly before they shrink away.
+   */
+  .talk-pic {
+    position: absolute; z-index: 20; width: 250px; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; pointer-events: none; background: #e9eaec;
+    box-shadow: 0 20px 30px -12px #0003, inset 0 0 0 0.5px #0000001f; opacity: 0; visibility: hidden; transform: translateY(26px) scale(0.4) rotate(0deg);
+    --wait: calc(var(--n) * 30ms);
+    transition: transform 0.26s cubic-bezier(0.6, -0.55, 0.8, 0.3) var(--wait), opacity 0.1s linear calc(var(--wait) + 0.16s), visibility 0s linear calc(var(--wait) + 0.26s);
+  }
+  .talk-pic:nth-child(1) { top: -34px; left: -278px; --r: -7deg; --n: 0; }
+  .talk-pic:nth-child(2) { bottom: -92px; left: -190px; --r: 8deg; --n: 1; }
+  .talk-pic:nth-child(3) { top: -46px; right: -196px; --r: 5deg; --n: 3; }
+  .talk-pic:nth-child(4) { bottom: -112px; right: -128px; width: 210px; --r: -17deg; --n: 2; }
+  .talk:hover .talk-pic, .talk:focus-visible .talk-pic {
+    opacity: 1; visibility: visible; transform: rotate(var(--r));
+    --wait: calc(var(--n) * 70ms);
+    transition: transform 0.55s var(--ease-spring) var(--wait), opacity 0.1s linear var(--wait), visibility 0s linear var(--wait);
+  }
+}
+
+/* Entry animations. Hidden states only apply when JavaScript runs (html.js). */
+@keyframes peek { from { transform: scale(0.94) rotate(-7deg); } }
+@keyframes hop { 0%, 24%, 100% { transform: none; } 9% { transform: translateY(-0.34em) rotate(-5deg); } 17% { transform: translateY(0.05em); } }
+@keyframes hues { 0%, 100% { color: var(--hue-1); } 25% { color: var(--hue-2); } 50% { color: var(--hue-3); } 75% { color: var(--hue-4); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(18px) scale(0.94); filter: blur(8px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes hint-cursor { 0%, 100% { transform: translate(14px, 10px); } 45%, 70% { transform: translate(-22px, -14px); } }
+@keyframes hint-lines { 0%, 30% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Crossfade when the theme changes */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scrolling down: each new part comes in out of focus, moves up and sharpens */
+  .js .reveal { opacity: 0; transform: translateY(56px); filter: blur(14px); transition: opacity 0.9s ease-out, transform 1.1s var(--ease-glide), filter 0.9s ease-out; }
+  .js .reveal.is-in { opacity: 1; transform: none; filter: none; }
+  /* Page load: give parts class "rise" and --i (their place in line, from the top) to bring them in one by one */
+  .rise { animation: rise 1s var(--ease-glide) backwards; animation-delay: calc(var(--i, 0) * var(--step, 110ms) + var(--delay, 0s)); }
+  .frame-line, .ticks::before, .ticks::after, .section-line::before { animation: fade 1.6s ease-out backwards; }
+  .fade-in { animation: fade 1s ease-out 0.65s backwards; }
+  html[data-resting] body { pointer-events: none; }
+  /* While the name is being drawn it is alone on the page and scrolling is locked. The rest starts its entry afterwards. */
+  html:is([data-intro="wait"], [data-intro="playing"]) {
+    overflow: hidden; touch-action: none;
+    & body { visibility: hidden; }
+    & :is(.hero-lottie, .hero-name) { visibility: visible; }
+    & :is(.rise, .fade-in, .frame-line), & :is(.ticks, .section-line)::before, & .ticks::after { animation: none; }
+    & .reveal { opacity: 0; transform: translateY(56px); filter: blur(14px); transition: none; }
+  }
+  .js .hero-name { transition: opacity 0.24s linear; }
+  .js .hero[data-stage="drawing"] .hero-name { opacity: 0; }
+  .js[data-intro="skip"] .hero[data-stage] .hero-name { opacity: 1; }
+  .js .hero:not([data-stage="done"]) .hero-sticker { animation: none; opacity: 0; pointer-events: none; }
+  .very > span { animation: hop 2.6s ease-in-out calc(var(--i) * 0.11s) infinite, hues 5s linear calc(var(--i) * -0.45s) infinite; }
+  .hint-cursor { animation: hint-cursor 4s ease-in-out infinite; }
+  .hint-lines { animation: hint-lines 4s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
