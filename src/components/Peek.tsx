@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { preload } from "@/lib/preload";
 
 export type PeekCard = { image: string; text: string; width?: number; height?: number };
 type Item = { key: string; word: HTMLElement; label: ReactNode; card: PeekCard; tilt: number; open: boolean };
@@ -10,6 +11,8 @@ type Api = { show: (item: Omit<Item, "open" | "tilt">) => void; hide: (key: stri
 const Context = createContext<Api | null>(null);
 const EXIT_MS = 130; // as long as the leaving motion in globals.css
 const MARGIN = 16;
+/** A card waits this long for its picture. After that it opens with the text, and the picture fades in when it arrives. */
+const WAIT_MS = 700;
 /** Every card opens at a random angle between these, in degrees, to the left or right. Phones have less room, so less tilt. */
 const TILT = { min: 2, max: 6.5, maxOnPhones: 4 };
 
@@ -81,6 +84,12 @@ function PeekLayer({ item }: { item: Item }) {
   const copy = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<{ word: CSSProperties; card: CSSProperties }>();
   const { width = 240, height = 300 } = item.card;
+  const [pictured, setPictured] = useState(() => preload(item.card.image).ready);
+  useEffect(() => {
+    let current = true;
+    preload(item.card.image).settled.then(() => current && setPictured(true));
+    return () => void (current = false);
+  }, [item.card.image]);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -132,7 +141,7 @@ function PeekLayer({ item }: { item: Item }) {
         </span>
       </div>
       <div className="peek-card" data-open={item.open} style={{ ...place.card, "--tilt": `${item.tilt.toFixed(2)}deg` } as CSSProperties}>
-        <img src={item.card.image} alt="" />
+        <img src={item.card.image} alt="" decoding="sync" data-ready={pictured} />
         <p>{item.card.text}</p>
       </div>
     </>
@@ -144,8 +153,33 @@ export function Peek({ card, children }: { card: PeekCard; children: ReactNode }
   const api = useContext(Context)!;
   const ref = useRef<HTMLSpanElement>(null);
   const key = useId();
-  const show = () => api.show({ key, word: ref.current!, label: children, card });
-  const hide = () => api.hide(key);
+  const wanted = useRef(false);
+
+  // Fetch the picture early, but after what's needed to show the page itself
+  useEffect(() => {
+    const start = () => void preload(card.image);
+    if (document.readyState === "complete") return start();
+    // Heavy pictures or videos further down can hold up "load", so don't wait for it too long
+    const timer = setTimeout(start, 1500);
+    addEventListener("load", start, { once: true });
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("load", start);
+    };
+  }, [card.image]);
+
+  const show = async () => {
+    wanted.current = true;
+    const picture = preload(card.image, true);
+    if (!picture.ready) await Promise.race([picture.settled, new Promise((done) => setTimeout(done, WAIT_MS))]);
+    // The pointer may have moved on in the meantime
+    if (wanted.current && ref.current) api.show({ key, word: ref.current, label: children, card });
+  };
+  const hide = () => {
+    wanted.current = false;
+    api.hide(key);
+  };
+  useEffect(() => () => void (wanted.current = false), []);
   return (
     <span
       ref={ref}
