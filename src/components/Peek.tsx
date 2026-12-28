@@ -4,12 +4,24 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { createPortal } from "react-dom";
 
 export type PeekCard = { image: string; text: string; width?: number; height?: number };
-type Item = { key: string; word: HTMLElement; label: ReactNode; card: PeekCard; open: boolean };
-type Api = { show: (item: Omit<Item, "open">) => void; hide: (key: string) => void };
+type Item = { key: string; word: HTMLElement; label: ReactNode; card: PeekCard; tilt: number; open: boolean };
+type Api = { show: (item: Omit<Item, "open" | "tilt">) => void; hide: (key: string) => void };
 
 const Context = createContext<Api | null>(null);
 const EXIT_MS = 130; // as long as the leaving motion in globals.css
 const MARGIN = 16;
+/** Every card opens at a random angle between these, in degrees, to the left or right. Phones have less room, so less tilt. */
+const TILT = { min: 2, max: 6.5, maxOnPhones: 4 };
+
+/** A random angle that is clearly different from the previous one */
+function randomTilt(previous: number) {
+  const max = innerWidth < 768 ? TILT.maxOnPhones : TILT.max;
+  let tilt: number;
+  do {
+    tilt = (TILT.min + Math.random() * (max - TILT.min)) * (Math.random() < 0.5 ? -1 : 1);
+  } while (Math.abs(tilt - previous) < 1.5);
+  return tilt;
+}
 
 /**
  * Hosts the cards that open from words in the bio. While one is open a half-transparent sheet in the page
@@ -26,9 +38,11 @@ export function PeekProvider({ children }: { children: ReactNode }) {
     setItems((all) => all.map((i) => (i.key === key ? { ...i, open: false } : i)));
     leaving.current.set(key, setTimeout(() => setItems((all) => all.filter((i) => i.key !== key || i.open)), EXIT_MS));
   }, []);
-  const show = useCallback((item: Omit<Item, "open">) => {
+  const lastTilt = useRef(0);
+  const show = useCallback((item: Omit<Item, "open" | "tilt">) => {
     clearTimeout(leaving.current.get(item.key));
-    setItems((all) => [...all.filter((i) => i.key !== item.key), { ...item, open: true }]);
+    const tilt = (lastTilt.current = randomTilt(lastTilt.current));
+    setItems((all) => [...all.filter((i) => i.key !== item.key), { ...item, tilt, open: true }]);
   }, []);
   const [api] = useState<Api>(() => ({ show, hide }));
 
@@ -117,7 +131,7 @@ function PeekLayer({ item }: { item: Item }) {
           {item.label}
         </span>
       </div>
-      <div className="peek-card" data-open={item.open} style={place.card}>
+      <div className="peek-card" data-open={item.open} style={{ ...place.card, "--tilt": `${item.tilt.toFixed(2)}deg` } as CSSProperties}>
         <img src={item.card.image} alt="" />
         <p>{item.card.text}</p>
       </div>

@@ -92,7 +92,7 @@ export function CardRows({ rows, variant }: { rows: Row[]; variant: "work" | "ca
   return (
     <div className={`flex flex-col gap-4 ${variant === "work" ? "work-rows" : ""}`}>
       {rows.map((row, i) => (
-        <Reveal key={i} className="relative hover:z-10">
+        <Reveal key={i} withPage={variant === "work" && i === 0} className="relative hover:z-10">
           <div className="grid-row row-lines" style={{ "--cols": row.cols } as CSSProperties}>
             {row.cards.map((card) => <CardView key={card.text} card={card} />)}
           </div>

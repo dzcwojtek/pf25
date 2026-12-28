@@ -304,7 +304,7 @@
   .peek-word > span { border-radius: 10px; outline: 1px dashed var(--dash); outline-offset: 5px; }
   /* A small pop: rises a little, bounces just past full size and swings into its tilt */
   .peek-card {
-    overflow: hidden; border-radius: 32px; background: #2b2c30; rotate: 4deg;
+    overflow: hidden; border-radius: 32px; background: #2b2c30; rotate: var(--tilt); /* random, set in Peek.tsx */
     animation: peek 0.42s var(--ease-spring) backwards, fade 0.12s ease-out backwards;
     transition: scale 0.12s ease-out, rotate 0.12s ease-out, opacity 0.1s linear;
     box-shadow: 0 20px 5px -16px #0000001a, 0 56px 48px -24px #0003, 0 40px 24px -20px #0000001a;
@@ -315,7 +315,7 @@
   .peek-card p { position: relative; padding: 18px 20px 56px; color: #fff; font-size: 16px; line-height: 1.3; letter-spacing: -0.6px; background: linear-gradient(#00000080, #0000004d 60%, #0000); }
   .peek-word[data-open="false"], .peek-card[data-open="false"] { opacity: 0; }
   .peek-card[data-open="false"] {
-    scale: 0.96; rotate: 1deg;
+    scale: 0.96; rotate: calc(var(--tilt) * 0.25);
   }
 
   /* "Learn more": room opens up and each part blurs in and moves up, like the page load (.rise) */
@@ -356,7 +356,7 @@
 }
 
 /* Entry animations. Hidden states only apply when JavaScript runs (html.js). */
-@keyframes peek { from { transform: translateY(18px) scale(0.84) rotate(-7deg); } }
+@keyframes peek { from { transform: translateY(18px) scale(0.84) rotate(calc(var(--tilt) * -1.75)); } }
 @keyframes hop { 0%, 24%, 100% { transform: none; } 9% { transform: translateY(-0.34em) rotate(-5deg); } 17% { transform: translateY(0.05em); } }
 @keyframes hues { 0%, 100% { color: var(--hue-1); } 25% { color: var(--hue-2); } 50% { color: var(--hue-3); } 75% { color: var(--hue-4); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
@@ -372,6 +372,7 @@
   /* Scrolling down: each new part comes in out of focus, moves up and sharpens */
   .js .reveal { opacity: 0; transform: translateY(56px); filter: blur(14px); transition: opacity 0.9s ease-out, transform 1.1s var(--ease-glide), filter 0.9s ease-out; }
   .js .reveal.is-in { opacity: 1; transform: none; filter: none; }
+  .js .reveal.with-page { transition-delay: 0.3s; }
   /* Page load: give parts class "rise" and --i (their place in line, from the top) to bring them in one by one */
   .rise { animation: rise 1s var(--ease-glide) backwards; animation-delay: calc(var(--i, 0) * var(--step, 110ms) + var(--delay, 0s)); }
   .frame-line, .ticks::before, .ticks::after, .section-line::before { animation: fade 1.6s ease-out backwards; }
@@ -389,7 +390,7 @@
     & body { visibility: hidden; }
     & :is(.hero-lottie, .hero-name) { visibility: visible; }
     & :is(.rise, .fade-in, .frame-line), & :is(.ticks, .section-line)::before, & .ticks::after { animation: none; }
-    & .reveal { opacity: 0; transform: translateY(56px); filter: blur(14px); transition: none; }
+    & .reveal.reveal { opacity: 0; transform: translateY(56px); filter: blur(14px); transition: none; }
   }
   .js .hero-name { transition: opacity 0.24s linear; }
   .js .hero[data-stage="drawing"] .hero-name { opacity: 0; }
