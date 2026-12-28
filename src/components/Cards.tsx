@@ -90,7 +90,7 @@ function CaseCard({ card }: { card: Card }) {
 export function CardRows({ rows, variant }: { rows: Row[]; variant: "work" | "case" }) {
   const CardView = variant === "work" ? WorkCard : CaseCard;
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`flex flex-col gap-4 ${variant === "work" ? "work-rows" : ""}`}>
       {rows.map((row, i) => (
         <Reveal key={i} className="relative hover:z-10">
           <div className="grid-row row-lines" style={{ "--cols": row.cols } as CSSProperties}>

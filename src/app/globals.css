@@ -159,6 +159,8 @@
 
   /* Work and case cards */
   .grid-row { display: grid; gap: 16px; }
+  /* On phones the projects stack, with 80px between one's text and the next tile (16px of it is the text's own padding) */
+  @media (max-width: 767.98px) { .work-rows, .work-rows .grid-row { gap: 64px !important; } }
   .card { display: flex; flex-direction: column; min-width: 0; }
   .card-box {
     position: relative; flex: 1; overflow: hidden; isolation: isolate; border-radius: 28px; background: #f0f0f2;
@@ -199,8 +201,11 @@
     inset: -2%; padding: 1.5px; border-radius: var(--radius);
     background: radial-gradient(circle calc(var(--shine-size, 640px) * 0.8) at var(--light-x, 50%) var(--light-y, 50%), #fff, #ffffff80 45%, #fff0 100%);
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    /* Follows the tile's edge as it opens and closes, and goes out fast on leave so no light border is left behind */
+    scale: 0.9615; transition: scale var(--open), opacity 0.12s ease-out;
   }
   :root:not([data-shine="off"]) .card-tilt[data-lit] :is(.card-shade, .card-shine, .card-rim) { opacity: 1; }
+  .card-tilt[data-lit] .card-rim { transition: scale var(--open), opacity 0.6s ease-out; }
   /*
    * The block is laid out open and pushed down by its own height (tags + text); the tags are pulled back up
    * by theirs. So at rest the tags sit at the bottom and the text waits below the tile. Only transforms move.
@@ -235,7 +240,7 @@
     .card:has(.is-open) { position: relative; }
     .card:has(.is-open):is(:hover, :focus-visible) { z-index: 10; }
     .card:is(:hover, :focus-visible) .card-window { clip-path: inset(0 round var(--radius)); }
-    .card:is(:hover, :focus-visible) :is(.card-edge, .card-shadow) { scale: 1; }
+    .card:is(:hover, :focus-visible) :is(.card-edge, .card-shadow, .card-rim) { scale: 1; }
     .card:is(:hover, :focus-visible) .card-logo { translate: -2cqw -2cqh; }
     :root .card:is(:hover, :focus-visible) .card-info { translate: -2cqw 2cqh; }
     .card:is(:hover, :focus-visible) .card-veil { backdrop-filter: blur(6px); }
@@ -297,10 +302,10 @@
   .peek-word { z-index: 85; color: var(--color-ink); transition: opacity 0.12s; }
   .peek-word::after { content: ""; position: absolute; inset: 0; }
   .peek-word > span { border-radius: 10px; outline: 1px dashed var(--dash); outline-offset: 5px; }
-  /* Pops in at nearly full size and swings into its tilt, rather than growing out of the word */
+  /* A small pop: rises a little, bounces just past full size and swings into its tilt */
   .peek-card {
     overflow: hidden; border-radius: 32px; background: #2b2c30; rotate: 4deg;
-    animation: peek 0.34s var(--ease-spring) backwards, fade 0.05s linear backwards;
+    animation: peek 0.42s var(--ease-spring) backwards, fade 0.12s ease-out backwards;
     transition: scale 0.12s ease-out, rotate 0.12s ease-out, opacity 0.1s linear;
     box-shadow: 0 20px 5px -16px #0000001a, 0 56px 48px -24px #0003, 0 40px 24px -20px #0000001a;
   }
@@ -351,7 +356,7 @@
 }
 
 /* Entry animations. Hidden states only apply when JavaScript runs (html.js). */
-@keyframes peek { from { transform: scale(0.94) rotate(-7deg); } }
+@keyframes peek { from { transform: translateY(18px) scale(0.84) rotate(-7deg); } }
 @keyframes hop { 0%, 24%, 100% { transform: none; } 9% { transform: translateY(-0.34em) rotate(-5deg); } 17% { transform: translateY(0.05em); } }
 @keyframes hues { 0%, 100% { color: var(--hue-1); } 25% { color: var(--hue-2); } 50% { color: var(--hue-3); } 75% { color: var(--hue-4); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
