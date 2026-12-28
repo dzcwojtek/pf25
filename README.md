@@ -43,6 +43,7 @@ To change something for every visitor, edit `defaults` in `src/lib/settings.ts`.
 | Email, social links, page description | `src/content/site.ts` |
 | Default tilt, blur, scroll and theme | `src/lib/settings.ts` |
 | Colours (light and dark) and animations | `src/app/globals.css` |
+| Transition between pages | `src/components/PageTransition.tsx` |
 
 To add your own picture, put it in `public` and use its path, for example `src: "/my-image.png"`.
 A work card without an `href` is shown but isn't clickable.

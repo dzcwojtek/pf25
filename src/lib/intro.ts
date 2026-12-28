@@ -64,6 +64,7 @@ export function beginIntro() {
   const state = html.dataset.intro;
   if (played || state === "skip" || (!state && location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   html.dataset.intro = "playing";
+  delete html.dataset.moved;
   // Hiding the scrollbar must not shift the page, so its space is kept where scrollbars take any
   html.style.scrollbarGutter = scrollbarWidth() ? "stable" : "";
   holdScroll(true);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { Cursor } from "@/components/Cursor";
+import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { DebugMenu } from "@/components/DebugMenu";
 import { site } from "@/content/site";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div aria-hidden className="bottom-blur" />
         <Cursor />
         <SmoothScroll />
+        <PageTransition />
         <DebugMenu />
       </body>
     </html>

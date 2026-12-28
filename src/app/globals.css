@@ -376,6 +376,12 @@
   .rise { animation: rise 1s var(--ease-glide) backwards; animation-delay: calc(var(--i, 0) * var(--step, 110ms) + var(--delay, 0s)); }
   .frame-line, .ticks::before, .ticks::after, .section-line::before { animation: fade 1.6s ease-out backwards; }
   .fade-in { animation: fade 1s ease-out 0.65s backwards; }
+  /* Arriving from another page of the site (PageTransition.tsx): the parts follow each other faster, and the name rises too */
+  html[data-moved] { --step: 55ms; }
+  html[data-moved] .rise { animation-duration: 0.8s; }
+  html[data-moved] .fade-in { animation-delay: 0.3s; }
+  html[data-moved] .hero-name { animation: rise 0.8s var(--ease-glide) backwards; }
+  html[data-leaving] :is(main, footer, .side-menu) { pointer-events: none; }
   html[data-resting] body { pointer-events: none; }
   /* While the name is being drawn it is alone on the page and scrolling is locked. The rest starts its entry afterwards. */
   html:is([data-intro="wait"], [data-intro="playing"]) {
