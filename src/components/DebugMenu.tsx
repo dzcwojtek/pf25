@@ -12,7 +12,7 @@ const GROUPS: { title: string; controls: Control[] }[] = [
     title: "size/",
     controls: [
       { kind: "range", key: "middleWidth", label: "Middle section width", min: 640, max: 1400, step: 20, unit: "px" },
-      { kind: "switch", key: "autoScale", label: "Scale with screen width" },
+      { kind: "switch", key: "autoScale", label: "Scale up on larger screens" },
     ],
   },
   {

@@ -28,14 +28,17 @@
 
 :root {
   /*
-   * The middle section scales as one. --u is one design pixel there: 1px normally, more when it is scaled up
-   * (--scale comes from settings.ts), and never more than fits next to the side menu. Phones and tablets don't scale.
+   * The page scales as one. --u is one design pixel in the middle section: 1px normally, more when it is scaled up
+   * (--scale and --step), and never more than fits next to the side menu. Phones and tablets don't scale.
+   * --m is the same for the side menu, which stops growing a little earlier on tight screens.
    * --frame-l and --frame-r place the vertical guide lines, from the centre of the screen.
    */
   --u: 0.0625rem;
+  --step: 1;
+  --m: max(0.0625rem, min(var(--u), 100vw / 1330));
   --col: calc(740 * var(--u));
-  --frame-l: max(561px, var(--col) / 2 + 24px);
-  --frame-r: max(480px, var(--col) / 2 + 24px);
+  --frame-l: max(var(--col) / 2 + 24px, min(561 * var(--u), 50vw - 104px));
+  --frame-r: max(var(--col) / 2 + 24px, min(480 * var(--u), 50vw - 40px));
   --dash: #c3c5c9;
   --btn: #202124;
   --btn-hover: #484a50;
@@ -45,8 +48,14 @@
   --hue-1: #4b2be0; --hue-2: #c21fc9; --hue-3: #e8432c; --hue-4: #0b7fd6;
   color-scheme: light;
 }
-@media (min-width: 1024px) { :root { --u: min(var(--scale, 0.0625rem), (100vw - 270px) / 740); } }
-@media (min-width: 1330px) { :root { --u: min(var(--scale, 0.0625rem), (100vw - 328px) / 740); } }
+@media (min-width: 1024px) { :root { --u: min(var(--scale, 0.0625rem) * var(--step), (100vw - 270px) / 740); } }
+@media (min-width: 1330px) { :root { --u: min(var(--scale, 0.0625rem) * var(--step), (100vw - 328px) / 740); } }
+/* "Scale up on larger screens" in the settings: how much bigger everything is from each screen width */
+@media (min-width: 1440px) { :root[data-auto-scale="on"] { --step: 1.04; } }
+@media (min-width: 1680px) { :root[data-auto-scale="on"] { --step: 1.16; } }
+@media (min-width: 1920px) { :root[data-auto-scale="on"] { --step: 1.25; } }
+@media (min-width: 2240px) { :root[data-auto-scale="on"] { --step: 1.38; } }
+@media (min-width: 2560px) { :root[data-auto-scale="on"] { --step: 1.5; } }
 /* As a real length, so scripts can read its size in px */
 @property --u { syntax: "<length>"; inherits: true; initial-value: 1px; }
 
@@ -81,8 +90,13 @@
 
 @layer components {
   /* The reading column, 740px wide at normal size, centred, with room for the side menu on narrower laptops */
-  .column {
-    width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative;
+  .column { width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative; }
+  .side-menu { --u: var(--m); }
+  /* The scaled menu is taller, so on short windows there is no room left for the "hover to read more" box */
+  @media (min-width: 1680px) and (max-height: 789.98px), (min-width: 1920px) and (max-height: 849.98px), (min-width: 2240px) and (max-height: 939.98px), (min-width: 2560px) and (max-height: 1019.98px) {
+    [data-auto-scale="on"] .side-menu.hover-hint { display: none !important; }
+  }
+  .column, .side-menu {
     font-size: calc(16 * var(--u));
     /* Tailwind's own sizes (p-4, text-xl, …), in the scaling unit */
     --spacing: calc(4 * var(--u));
@@ -90,7 +104,7 @@
     --text-lg: calc(18 * var(--u)); --text-xl: calc(20 * var(--u)); --text-2xl: calc(24 * var(--u));
     --radius-lg: calc(8 * var(--u)); --radius-xl: calc(12 * var(--u)); --radius-2xl: calc(16 * var(--u)); --radius-3xl: calc(24 * var(--u));
   }
-  .side-menu { left: max(28px, calc(50vw - var(--frame-l) - 104px)); }
+  .side-menu { left: max(28px, calc(50vw - var(--frame-l) - 104 * var(--u))); }
   .frame-line { position: fixed; inset-block: 0; border-left: 1px dashed var(--color-line); pointer-events: none; display: none; }
   @media (min-width: 1024px) and (max-width: 1329.98px) {
     .column { width: min(var(--col), 100vw - 270px); margin-inline: 210px auto; }
@@ -102,7 +116,7 @@
   }
 
   /* Short dashes in the margin beside headings */
-  .ticks::before, .ticks::after { content: ""; position: absolute; left: -24px; width: 16px; border-top: 1px dashed var(--color-line); }
+  .ticks::before, .ticks::after { content: ""; position: absolute; left: calc(-24 * var(--u)); width: calc(16 * var(--u)); border-top: 1px dashed var(--color-line); }
   .ticks::before { top: 0; }
   .ticks::after { bottom: 0; }
   @media (max-width: 1023.98px) { .ticks::before, .ticks::after { display: none; } }
@@ -137,7 +151,7 @@
   .dash:focus-visible, .text-link a:focus-visible, .dash-ring:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; }
 
   .dark-btn {
-    background: var(--btn); color: #fff; border-radius: 12px; outline: 0 dashed #9b9baf; transition: all 0.2s var(--ease-pop);
+    background: var(--btn); color: #fff; border-radius: var(--radius-xl); outline: 0 dashed #9b9baf; transition: all 0.2s var(--ease-pop);
     box-shadow: 0 3px 3px -1px #20212433, inset 0 0 0 1px #000c, inset 0 1.5px 1px #ffffff80;
   }
   .dark-btn:hover { background: var(--btn-hover); outline: 1px dashed #9b9baf; outline-offset: 2px; }

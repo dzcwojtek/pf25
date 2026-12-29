@@ -50,7 +50,7 @@ export function Nav({ page, caseLabel, nextHref }: Props) {
     return () => removeEventListener("keydown", onKey);
   }, [open]);
 
-  const item = (active = false) => `rise dash block py-3 text-2xl tracking-[-.5px] lg:py-1 lg:text-sm lg:leading-[18px] ${active ? "text-ink" : "text-muted"}`;
+  const item = (active = false) => `rise dash block py-3 text-2xl tracking-[calc(-.5*var(--u))] lg:py-1 lg:text-sm lg:leading-[calc(18*var(--u))] ${active ? "text-ink" : "text-muted"}`;
   const close = () => setOpen(false);
   const rule = <span aria-hidden className="my-3 block w-6 border-t border-dashed border-line lg:my-2" />;
 
@@ -58,7 +58,7 @@ export function Nav({ page, caseLabel, nextHref }: Props) {
     <>
       {page === "case" ? (
         <>
-          <a href="#main" data-tip="Back to top" onClick={close} style={order(1)} className="rise dash relative my-2 block w-fit max-w-60 pl-2 text-lg font-semibold leading-5 tracking-[-.5px] text-ink lg:max-w-[96px] lg:text-sm lg:leading-[18px]">
+          <a href="#main" data-tip="Back to top" onClick={close} style={order(1)} className="rise dash relative my-2 block w-fit max-w-60 pl-2 text-lg font-semibold leading-5 tracking-[calc(-.5*var(--u))] text-ink lg:max-w-[calc(96*var(--u))] lg:text-sm lg:leading-[calc(18*var(--u))]">
             <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-line" />
             <span aria-hidden data-progress style={{ scale: "1 0" }} className="absolute inset-y-0 left-0 w-[1.5px] origin-top bg-strong" />
             {caseLabel}
@@ -83,10 +83,10 @@ export function Nav({ page, caseLabel, nextHref }: Props) {
   return (
     <>
       {/* Desktop: fixed on the left */}
-      <header className="side-menu fixed top-[15vh] z-40 hidden w-[110px] lg:block">
+      <header className="side-menu fixed top-[15vh] z-40 hidden w-[calc(110*var(--u))] lg:block">
         <div className={`grid transition-all duration-300 ease-glide ${past ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr] opacity-0"}`}>
           <div className={`min-h-0 ${past ? "" : "overflow-hidden"}`}>
-            <Link href="/" data-tip="Go home" className="rise dash mb-1.5 block w-fit text-xl font-medium leading-6 tracking-[-.5px] text-strong">wojtek<br />dziedzic</Link>
+            <Link href="/" data-tip="Go home" className="rise dash mb-1.5 block w-fit text-xl font-medium leading-6 tracking-[calc(-.5*var(--u))] text-strong">wojtek<br />dziedzic</Link>
           </div>
         </div>
         <nav aria-label="Main" className="flex flex-col items-start">{links}</nav>
@@ -95,7 +95,7 @@ export function Nav({ page, caseLabel, nextHref }: Props) {
       {/* Phones and tablets: a bar with a menu */}
       <header className={`sticky top-0 z-50 lg:hidden ${open ? "bg-paper" : "bg-paper/90 backdrop-blur-md"}`}>
         <div className="column flex h-16 items-center justify-between">
-          <Link href="/" data-tip="Go home" onClick={close} className="dash text-lg font-medium tracking-[-.5px] text-strong">wojtek dziedzic</Link>
+          <Link href="/" data-tip="Go home" onClick={close} className="dash text-lg font-medium tracking-[calc(-.5*var(--u))] text-strong">wojtek dziedzic</Link>
           <button type="button" data-tip={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)} className="dark-btn h-11 px-4 text-sm">
             {open ? "close" : "menu"}
           </button>
