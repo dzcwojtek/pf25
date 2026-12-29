@@ -49,7 +49,7 @@ export function Showreel({ frames }: { frames: Media[] }) {
   return (
     <div ref={ref} aria-hidden className="relative mt-16" style={{ height: `${100 + frames.length * 45}vh` }}>
       <div className="sticky top-0 flex h-screen items-center justify-center">
-        <div ref={stage} className="relative aspect-video w-[min(960px,calc(100vw-40px))] shrink-0 overflow-hidden rounded-3xl bg-mist lg:w-[min(960px,calc(100vw-270px))]">
+        <div ref={stage} className="relative aspect-video w-[min(max(960px,var(--tiles,740px)),calc(100vw-40px))] shrink-0 overflow-hidden rounded-3xl bg-mist lg:w-[min(max(960px,var(--tiles,740px)),calc(100vw-270px))]">
           {frames.map((frame, i) => (
             <div key={i} className={`absolute inset-0 ${i === active ? "" : "invisible"}`}>
               <MediaView media={frame} />

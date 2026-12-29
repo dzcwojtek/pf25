@@ -38,7 +38,7 @@ function TalkEntry({ talk }: { talk: Talk }) {
       {talk.media.length > 0 && (
         <div aria-hidden className="-mx-5 mt-4 flex snap-x gap-2 overflow-x-auto px-5 min-[1330px]:mouse:hidden">
           {talk.media.map((m, i) => (
-            <div key={i} className="relative aspect-video w-[220px] shrink-0 snap-center overflow-hidden rounded-2xl bg-[#e9eaec]"><MediaView media={m} /></div>
+            <div key={i} className="relative aspect-video w-[max(220px,calc(220px+(var(--tiles-w)-var(--col))*0.4))] shrink-0 snap-center overflow-hidden rounded-2xl bg-[#e9eaec]"><MediaView media={m} /></div>
           ))}
         </div>
       )}

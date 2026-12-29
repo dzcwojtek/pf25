@@ -5,12 +5,13 @@ import { defaults, getSettings, refresh, setSettings, subscribe, type Settings }
 
 type Control =
   | { kind: "switch"; key: "pillsOnHover" | "shine" | "cursor" | "smooth" | "bottomBlur" | "guides"; label: string }
-  | { kind: "range"; key: "tilt" | "shineSize" | "backBlur" | "tileBlur" | "glide" | "dim" | "showreelMinSize" | "speed"; label: string; min: number; max: number; step: number; unit?: string };
+  | { kind: "range"; key: "tilesWidth" | "tilt" | "shineSize" | "backBlur" | "tileBlur" | "glide" | "dim" | "showreelMinSize" | "speed"; label: string; min: number; max: number; step: number; unit?: string };
 
 const GROUPS: { title: string; controls: Control[] }[] = [
   {
     title: "tiles/",
     controls: [
+      { kind: "range", key: "tilesWidth", label: "Tile section width", min: 740, max: 1400, step: 20, unit: "px" },
       { kind: "switch", key: "pillsOnHover", label: "Pills appear on hover" },
       { kind: "range", key: "tilt", label: "3D tilt", min: 0, max: 15, step: 0.5, unit: "°" },
       { kind: "switch", key: "shine", label: "Light shine" },

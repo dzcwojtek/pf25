@@ -41,7 +41,7 @@ To change something for every visitor, edit `defaults` in `src/lib/settings.ts`.
 | Bio and its hover cards | `src/components/Bio.tsx` |
 | Name animation on the home page | `public/animations/AnimatedEntry.json` |
 | Email, social links, page description | `src/content/site.ts` |
-| Default tilt, blur, scroll and theme | `src/lib/settings.ts` |
+| Default tile width, tilt, blur, scroll and theme | `src/lib/settings.ts` |
 | Colours (light and dark) and animations | `src/app/globals.css` |
 | Transition between pages | `src/components/PageTransition.tsx` |
 

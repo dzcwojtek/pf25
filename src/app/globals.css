@@ -28,6 +28,13 @@
 
 :root {
   --col: 740px;
+  /*
+   * Tile sections can be wider than the text (--tiles is set in settings.ts). --tiles-w is what fits on this
+   * screen, next to the side menu. --frame-l and --frame-r place the vertical guide lines, from the centre.
+   */
+  --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 40px);
+  --frame-l: max(var(--col) / 2 + 191px, var(--tiles-w) / 2 + 24px);
+  --frame-r: max(var(--col) / 2 + 110px, var(--tiles-w) / 2 + 24px);
   --dash: #c3c5c9;
   --btn: #202124;
   --btn-hover: #484a50;
@@ -37,6 +44,9 @@
   --hue-1: #4b2be0; --hue-2: #c21fc9; --hue-3: #e8432c; --hue-4: #0b7fd6;
   color-scheme: light;
 }
+/* Room for the side menu */
+@media (min-width: 1024px) { :root { --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 270px); } }
+@media (min-width: 1330px) { :root { --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 328px); } }
 
 /* Tiles keep their light backgrounds in dark mode, because the artwork inside is drawn on light grey */
 :root[data-theme="dark"] {
@@ -70,15 +80,17 @@
 @layer components {
   /* The 740px reading column, centred, with room for the side menu on narrower laptops */
   .column { width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative; }
-  .side-menu { left: max(28px, calc(50vw - var(--col) / 2 - 295px)); }
+  .side-menu { left: max(28px, calc(50vw - var(--frame-l) - 104px)); }
+  .tiles { width: var(--tiles-w); margin-left: calc((100% - var(--tiles-w)) / 2); }
   .frame-line { position: fixed; inset-block: 0; border-left: 1px dashed var(--color-line); pointer-events: none; display: none; }
   @media (min-width: 1024px) and (max-width: 1329.98px) {
     .column { width: min(var(--col), 100vw - 270px); margin-inline: 210px auto; }
+    .tiles { margin-left: 0; } /* the menu is on the left, so tiles only grow to the right */
   }
   @media (min-width: 1330px) {
     .frame-line { display: block; }
-    .frame-line.is-left { left: calc(50vw - var(--col) / 2 - 191px); }
-    .frame-line.is-right { left: calc(50vw + var(--col) / 2 + 110px); }
+    .frame-line.is-left { left: calc(50vw - var(--frame-l)); }
+    .frame-line.is-right { left: calc(50vw + var(--frame-r)); }
   }
 
   /* Short dashes in the margin beside headings */
@@ -106,7 +118,7 @@
     .note-grid > li:last-child::after { left: auto; right: calc(-4% - 0.32px); width: calc(208% + 16.64px); }
   }
   @media (min-width: 1024px) { .section-line::before { top: 100px; } }
-  @media (min-width: 1330px) { .section-line::before { left: -191px; width: calc(var(--col) + 301px); } }
+  @media (min-width: 1330px) { .section-line::before { left: calc(50% - var(--frame-l)); width: calc(var(--frame-l) + var(--frame-r)); } }
 
   /* The dashed stroke every clickable text gets on hover */
   .dash, .text-link a:not(.note) { outline: 1px dashed transparent; outline-offset: 0; border-radius: 12px; transition: all 0.35s var(--ease-float); }
@@ -340,15 +352,17 @@
    * (--n is the place in line) with a springy overshoot, and swell slightly before they shrink away.
    */
   .talk-pic {
-    position: absolute; z-index: 20; width: 250px; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; pointer-events: none; background: #e9eaec;
+    /* Grows with the tile width, as far as the space beside the text allows */
+    --pic: max(250px, min(250px + (var(--tiles-w) - var(--col)) * 0.35, 50vw - var(--col) / 2 - 40px));
+    position: absolute; z-index: 20; width: var(--pic); aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; pointer-events: none; background: #e9eaec;
     box-shadow: 0 20px 30px -12px #0003, inset 0 0 0 0.5px #0000001f; opacity: 0; visibility: hidden; transform: translateY(26px) scale(0.4) rotate(0deg);
     --wait: calc(var(--n) * 30ms);
     transition: transform 0.26s cubic-bezier(0.6, -0.55, 0.8, 0.3) var(--wait), opacity 0.1s linear calc(var(--wait) + 0.16s), visibility 0s linear calc(var(--wait) + 0.26s);
   }
-  .talk-pic:nth-child(1) { top: -34px; left: -278px; --r: -7deg; --n: 0; }
-  .talk-pic:nth-child(2) { bottom: -92px; left: -190px; --r: 8deg; --n: 1; }
-  .talk-pic:nth-child(3) { top: -46px; right: -196px; --r: 5deg; --n: 3; }
-  .talk-pic:nth-child(4) { bottom: -112px; right: -128px; width: 210px; --r: -17deg; --n: 2; }
+  .talk-pic:nth-child(1) { top: -34px; right: calc(100% + 28px); --r: -7deg; --n: 0; }
+  .talk-pic:nth-child(2) { bottom: -92px; right: calc(100% - 60px); --r: 8deg; --n: 1; }
+  .talk-pic:nth-child(3) { top: -46px; left: calc(100% - 54px); --r: 5deg; --n: 3; }
+  .talk-pic:nth-child(4) { bottom: -112px; left: calc(100% - 82px); width: calc(var(--pic) * 0.84); --r: -17deg; --n: 2; }
   .talk:hover .talk-pic, .talk:focus-visible .talk-pic {
     opacity: 1; visibility: visible; transform: rotate(var(--r));
     --wait: calc(var(--n) * 70ms);

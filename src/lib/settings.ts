@@ -1,6 +1,8 @@
 /** Everything the debug menu can change. These defaults are what visitors see. */
 export const defaults = {
   theme: "light" as "system" | "light" | "dark",
+  /** Width of the tile sections in px. 740 is the width of the text. */
+  tilesWidth: 740,
   pillsOnHover: true,
   tilt: 4,
   shine: true,
@@ -30,6 +32,7 @@ function apply(s: Settings) {
   html.dataset.shine = s.shine ? "on" : "off";
   html.dataset.bottomBlur = s.bottomBlur ? "on" : "off";
   html.dataset.guides = s.guides ? "on" : "off";
+  html.style.setProperty("--tiles", s.tilesWidth + "px");
   html.style.setProperty("--dim", 100 - s.dim + "%");
   html.style.setProperty("--back-blur", s.backBlur + "px");
   html.style.setProperty("--shine-size", s.shineSize + "px");

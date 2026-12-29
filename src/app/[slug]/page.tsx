@@ -101,7 +101,7 @@ export default async function CasePage({ params }: Props) {
 
           <section className="text-link section-line pt-32 lg:pt-[200px]">
             <SectionHead label="that's not all/" title="…what was left out of this case study?" body={study.leftOut.intro} />
-            <ul className="note-grid mt-10 grid gap-4 md:grid-cols-2">
+            <ul className="tiles note-grid mt-10 grid gap-4 md:grid-cols-2">
               {study.leftOut.items.map((item) => (
                 <li key={item.title} className="flex">
                   <Reveal className="flex w-full">
@@ -136,7 +136,7 @@ export default async function CasePage({ params }: Props) {
                 <span className="block text-[28px] font-semibold leading-[1.25] tracking-[-1.5px] text-ink sm:text-[32px]">{next.title}</span>
               </h2>
               <p className="pb-10 pt-4 text-lg leading-[1.45] tracking-[-.7px] sm:text-xl sm:leading-[1.4] sm:tracking-[-1px]">{next.summary}</p>
-              <Link href={`/${next.slug}`} data-tip="See full project" tabIndex={-1} aria-hidden className="relative block aspect-[5/3] overflow-hidden rounded-[28px] bg-mist md:rounded-[40px]">
+              <Link href={`/${next.slug}`} data-tip="See full project" tabIndex={-1} aria-hidden className="tiles relative block aspect-[5/3] overflow-hidden rounded-[28px] bg-mist md:rounded-[40px]">
                 <img src={next.cover} alt="" loading="lazy" className="absolute left-1/2 top-1/2 w-[110%] max-w-none -translate-x-1/2 -translate-y-1/2" />
               </Link>
               <div className="flex justify-center pt-8">
