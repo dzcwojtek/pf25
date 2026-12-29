@@ -1,8 +1,10 @@
 /** Everything the debug menu can change. These defaults are what visitors see. */
 export const defaults = {
   theme: "light" as "system" | "light" | "dark",
-  /** Width of the tile sections in px. 740 is the width of the text. */
-  tilesWidth: 740,
+  /** Width of the middle section in px. Text, spacing and tiles all scale with it; 740 is the normal size. */
+  middleWidth: 740,
+  /** Scale the middle section with the screen: normal size up to 1280px wide, twice that at 2560px. */
+  autoScale: false,
   pillsOnHover: true,
   tilt: 4,
   shine: true,
@@ -32,7 +34,8 @@ function apply(s: Settings) {
   html.dataset.shine = s.shine ? "on" : "off";
   html.dataset.bottomBlur = s.bottomBlur ? "on" : "off";
   html.dataset.guides = s.guides ? "on" : "off";
-  html.style.setProperty("--tiles", s.tilesWidth + "px");
+  // Size of one design pixel in the middle section (see --u in globals.css). In rem, so the browser's text size setting still counts
+  html.style.setProperty("--scale", `calc(${+(s.middleWidth / 740).toFixed(4)} * ${s.autoScale ? "max(0.0625rem, min(0.125rem, 100vw / 1280))" : "0.0625rem"})`);
   html.style.setProperty("--dim", 100 - s.dim + "%");
   html.style.setProperty("--back-blur", s.backBlur + "px");
   html.style.setProperty("--shine-size", s.shineSize + "px");

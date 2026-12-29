@@ -83,7 +83,6 @@ function lettersOf(el: Element) {
 function PeekLayer({ item }: { item: Item }) {
   const copy = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<{ word: CSSProperties; card: CSSProperties }>();
-  const { width = 240, height = 300 } = item.card;
   const [pictured, setPictured] = useState(() => preload(item.card.image).ready);
   useEffect(() => {
     let current = true;
@@ -95,6 +94,10 @@ function PeekLayer({ item }: { item: Item }) {
     const measure = () => {
       const r = item.word.getBoundingClientRect();
       const font = getComputedStyle(item.word);
+      // The card scales with the rest of the middle section
+      const unit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || 1;
+      const width = (item.card.width ?? 240) * unit;
+      const height = (item.card.height ?? 300) * unit;
       const view = { w: document.documentElement.clientWidth, h: innerHeight };
       // Right of the word, or left of it when there is no room; centred on narrow screens
       let left = r.right + 6;
@@ -112,7 +115,7 @@ function PeekLayer({ item }: { item: Item }) {
     measure();
     addEventListener("resize", measure);
     return () => removeEventListener("resize", measure);
-  }, [item.word, width, height]);
+  }, [item.word, item.card]);
 
   // Line the copy up with the real word, letter for letter
   useLayoutEffect(() => {

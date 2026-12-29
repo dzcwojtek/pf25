@@ -30,7 +30,7 @@ export function WorkTabs({ snippets, projects }: { snippets: React.ReactNode; pr
               setActive(next);
               refs.current[next]?.focus();
             }}
-            className={`dash py-1.5 text-2xl font-semibold tracking-[-1.2px] ${active === i ? "text-strong" : "text-muted"}`}
+            className={`dash py-1.5 text-2xl font-semibold tracking-[calc(-1.2*var(--u))] ${active === i ? "text-strong" : "text-muted"}`}
           >
             {name}
           </button>

@@ -41,19 +41,19 @@ export function WorkCard({ card }: { card: Card }) {
               <div className="card-info absolute inset-x-5 bottom-5">
                 <div className="card-tags flex flex-wrap gap-0.5">{card.tags?.map((t) => <Tag key={t} dark>{t}</Tag>)}</div>
                 <div aria-hidden className={`card-copy hidden mouse:block ${dark ? "text-white" : "text-[#292c35]"}`}>
-                  {card.title && <p className="pt-2 text-xl font-semibold tracking-[-1px]">{card.title}</p>}
-                  <p className="max-w-[640px] pt-2 text-sm leading-[1.3]">{card.text}</p>
+                  {card.title && <p className="pt-2 text-xl font-semibold tracking-[calc(-1*var(--u))]">{card.title}</p>}
+                  <p className="max-w-[calc(640*var(--u))] pt-2 text-sm leading-[1.3]">{card.text}</p>
                 </div>
               </div>
             </div>
           </div>
           <span className="card-edge" />
           <span className="card-rim" />
-          {card.logo && <img src={card.logo.src} alt={card.logo.alt} className="card-logo absolute left-5 top-5 h-auto" style={{ width: card.logo.width }} />}
+          {card.logo && <img src={card.logo.src} alt={card.logo.alt} className="card-logo absolute left-5 top-5 h-auto" style={{ width: `calc(${card.logo.width} * var(--u))` }} />}
         </Tilt>
       </div>
       <div className="px-2 pb-4 pt-3 mouse:sr-only">
-        {card.title && <p className="pb-1 text-lg font-semibold leading-tight tracking-[-.6px] text-ink">{card.title}</p>}
+        {card.title && <p className="pb-1 text-lg font-semibold leading-tight tracking-[calc(-.6*var(--u))] text-ink">{card.title}</p>}
         <p className="text-sm leading-[1.4]">{card.text}</p>
       </div>
     </>
@@ -90,7 +90,7 @@ function CaseCard({ card }: { card: Card }) {
 export function CardRows({ rows, variant }: { rows: Row[]; variant: "work" | "case" }) {
   const CardView = variant === "work" ? WorkCard : CaseCard;
   return (
-    <div className={`tiles flex flex-col gap-4 ${variant === "work" ? "work-rows" : ""}`}>
+    <div className={`flex flex-col gap-4 ${variant === "work" ? "work-rows" : ""}`}>
       {rows.map((row, i) => (
         <Reveal key={i} withPage={variant === "work" && i === 0} className="relative hover:z-10">
           <div className="grid-row row-lines" style={{ "--cols": row.cols } as CSSProperties}>

@@ -9,8 +9,8 @@ const PIXELS = ["#d9dadd", "#b9bbc0", "#e8e8ea", "#a7a9af", "#cfd0d4", "#8f9198"
 /** A pixelated word, because this is a family portfolio. */
 function Censored() {
   return (
-    <span role="img" aria-label="(bleep)" className="mx-1 inline-grid grid-cols-5 overflow-hidden rounded-[2px] align-middle">
-      {PIXELS.map((c, i) => <span key={i} className="size-[5px]" style={{ background: c }} />)}
+    <span role="img" aria-label="(bleep)" className="mx-1 inline-grid grid-cols-5 overflow-hidden rounded-[calc(2*var(--u))] align-middle">
+      {PIXELS.map((c, i) => <span key={i} className="size-[calc(5*var(--u))]" style={{ background: c }} />)}
     </span>
   );
 }
@@ -52,7 +52,7 @@ export function HeroName() {
 
   return (
     <div data-stage={stage} className="hero relative flex flex-col items-start gap-3 md:flex-row md:gap-0">
-      <h1 ref={title} className="relative text-[clamp(38px,11vw,48px)] font-semibold leading-[1.1] tracking-[-.03125em] text-ink">
+      <h1 ref={title} className="relative text-[clamp(38px,11vw,48px)] lg:text-[length:calc(48*var(--u))] font-semibold leading-[1.1] tracking-[-.03125em] text-ink">
         <span ref={name} className="hero-name block">{spoken ? <span className="text-[.82em]">/VOY-tek JYEH-jeets/</span> : "wojtek dziedzic"}</span>
         {stage !== "done" && <HeroIntro onHandover={onHandover} onDone={onDone} />}
       </h1>

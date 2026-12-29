@@ -25,10 +25,10 @@ const nordpass: CaseStudy = {
   responsibilities: "Led the full redesign of NordPass' desktop/web experiences. Helped reestablish the design system.",
   tags: ["UI Design", "Complete Redesign", "UX", "Design Systems", "Interaction Design", "Vibe-Coding", "Motion Design", "Illustrations"],
   showreel: [
-    vid("68e7f696851218f70b29bd57_MicroInt 3"),
-    pic(img("68e7f951ed31a6e0c4c59a75_Dark Mode.png"), 100),
-    pic(img("68d41c67c5f98194a1c1c2ab_Nord5.png"), 100),
-    pic(img("686992a47fe1fec71a71e363_Nord1.png"), 100),
+    { media: vid("68e7f696851218f70b29bd57_MicroInt 3"), size: [1280, 720] },
+    { media: pic(img("68e7f951ed31a6e0c4c59a75_Dark Mode.png"), 100), size: [2888, 1916] },
+    { media: pic(img("68d41c67c5f98194a1c1c2ab_Nord5.png"), 100), size: [1186, 1400] },
+    { media: pic(img("686992a47fe1fec71a71e363_Nord1.png"), 100), size: [1564, 994] },
   ],
   cover: img("68d44e719428163bfa31bd39_c4785ede96c6092a9d49c5c5d12a65a2_Project1.png"),
   problem: {
@@ -231,10 +231,10 @@ const growth: CaseStudy = {
   responsibilities: "Led several initiatives focused on growth and monetization of the product, both from the design and management sides.",
   tags: ["Growth Design", "Illustration", "Data Analytics", "Workshopping", "UI Design", "Prototyping", "User Research", "Motion Design", "Animation"],
   showreel: [
-    vid("68d242988b7c24c5ef937104_Brainly2"),
-    pic(img("68ebb7c498963664b9be3884_Image13.webp"), 100),
-    pic(img("68ebb8d4c982075b45edf20c_9f0f9c2dc5598cd35f31d3ae9770c209_Showreel3.svg"), 100),
-    pic(img("68ebb9aa4d49e7e49bc3ef28_1091e72a323463fd09611b9330e954e5_Showreel4.webp"), 100),
+    { media: vid("68d242988b7c24c5ef937104_Brainly2"), size: [1160, 720] },
+    { media: pic(img("68ebb7c498963664b9be3884_Image13.webp"), 100), size: [1530, 1274] },
+    { media: pic(img("68ebb8d4c982075b45edf20c_9f0f9c2dc5598cd35f31d3ae9770c209_Showreel3.svg"), 100), size: [1016, 594] },
+    { media: pic(img("68ebb9aa4d49e7e49bc3ef28_1091e72a323463fd09611b9330e954e5_Showreel4.webp"), 100), size: [1182, 750] },
   ],
   cover: img("68d45031a01e61eee66e494b_0ab2242ef6e3abd605fef863f1f5acd1_Project3.png"),
   problem: {
@@ -426,10 +426,10 @@ const ai: CaseStudy = {
   responsibilities: "Leading UI and UX design of the AI integrations, as well as pure visual and motion design.",
   tags: ["AI", "Illustration", "UI Design", "Prototyping", "User Research", "Motion Design", "Animation"],
   showreel: [
-    vid("68f5d0d04384e3783e411944_Preview1C"),
-    pic(img("68f4a32911002aa249da9b69_Image6.webp"), 100),
-    pic(img("68f5286e8161d2b0601b14d6_90ee17347d12b122ca527c723bfae386_Preview4.webp"), 100),
-    pic(img("68ebd2e0852237fd98d800dd_Preview1.webp"), 100),
+    { media: vid("68f5d0d04384e3783e411944_Preview1C"), size: [1050, 720] },
+    { media: pic(img("68f4a32911002aa249da9b69_Image6.webp"), 100), size: [1138, 912] },
+    { media: pic(img("68f5286e8161d2b0601b14d6_90ee17347d12b122ca527c723bfae386_Preview4.webp"), 100), size: [3192, 2094] },
+    { media: pic(img("68ebd2e0852237fd98d800dd_Preview1.webp"), 100), size: [1004, 926] },
   ],
   cover: img("68d450cefd864dd76ad0ce18_e104d931c97f03ddc089bc9a8526c979_Project4.png"),
   problem: {

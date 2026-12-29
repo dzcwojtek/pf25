@@ -25,6 +25,9 @@ export type Card = {
   missing?: string;
 };
 
+/** A showreel example with its real size in px (any unit works, only the proportions count), so it shows uncropped. */
+export type Frame = { media: Media; size: [width: number, height: number] };
+
 /** cols is a CSS grid-template-columns value; leave out for one full-width card. */
 export type Row = { cols?: string; cards: Card[] };
 
@@ -38,7 +41,7 @@ export type CaseStudy = {
   years: string;
   responsibilities: string;
   tags: string[];
-  showreel: Media[];
+  showreel: Frame[];
   cover: string;
   problem: { title: string; body: string; rows: Row[] };
   process: { title: string; body: string; steps: { title: string; body: string }[]; rows: Row[] };

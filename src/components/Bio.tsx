@@ -64,8 +64,8 @@ function Very() {
 function Part({ index, title, children }: { index: number; title: string; children: React.ReactNode }) {
   return (
     <section className="more-item pt-10" style={{ "--i": index } as CSSProperties}>
-      <h2 className="text-xl tracking-[-1px] text-ink">{title}</h2>
-      <p className="mt-1 text-[15px] leading-[1.5] tracking-[-.3px]">{children}</p>
+      <h2 className="text-xl tracking-[calc(-1*var(--u))] text-ink">{title}</h2>
+      <p className="mt-1 text-[length:calc(15*var(--u))] leading-[1.5] tracking-[calc(-.3*var(--u))]">{children}</p>
     </section>
   );
 }
@@ -89,7 +89,7 @@ export function Bio() {
   return (
     <PeekProvider>
     <div className="ticks relative mt-9 [--delay:.45s]">
-      <div className="space-y-7 text-lg leading-[1.45] tracking-[-.7px] sm:text-xl sm:leading-[1.4] sm:tracking-[-1px]">
+      <div className="space-y-7 text-lg leading-[1.45] tracking-[calc(-.7*var(--u))] sm:text-xl sm:leading-[1.4] sm:tracking-[calc(-1*var(--u))]">
         <p className="rise" style={order(0)}>
           Hey! I’m a Berlin-based designer with 8+ years of experience working on products, collaborating with startups, and{" "}
           <Word icon={img("68610a9221b70f5741218bd0_IconTextTest.png")} card={cards.sharing}>sharing ideas</Word> with others.
@@ -108,7 +108,7 @@ export function Bio() {
 
       <div id="about" ref={more} inert={!open} data-open={open} className="more">
         <div>
-        <p className="more-item pt-5 text-lg tracking-[-.7px] sm:text-xl sm:tracking-[-1px]">
+        <p className="more-item pt-5 text-lg tracking-[calc(-.7*var(--u))] sm:text-xl sm:tracking-[calc(-1*var(--u))]">
           You’re a part of a <Very /> exclusive group actually interested in learning more, yay!
         </p>
         <Part index={1} title="previous experience/">
@@ -134,7 +134,7 @@ export function Bio() {
         </div>
       </div>
 
-      <button type="button" data-tip={open ? "Show less" : "Read my story"} aria-expanded={open} aria-controls="about" onClick={() => setOpen(!open)} style={order(3)} className="rise dash mb-1 mt-4 py-1 text-lg tracking-[-.7px] text-muted sm:text-xl sm:tracking-[-1px]">
+      <button type="button" data-tip={open ? "Show less" : "Read my story"} aria-expanded={open} aria-controls="about" onClick={() => setOpen(!open)} style={order(3)} className="rise dash mb-1 mt-4 py-1 text-lg tracking-[calc(-.7*var(--u))] text-muted sm:text-xl sm:tracking-[calc(-1*var(--u))]">
         {open ? "Learn less" : "Learn more"}
       </button>
     </div>

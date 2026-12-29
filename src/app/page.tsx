@@ -16,8 +16,8 @@ export default function Home() {
           <HeroName />
           <Bio />
         </section>
-        <section id="work" aria-labelledby="work-title" className="section-line pt-28 lg:pt-[200px]">
-          <h2 id="work-title" style={{ "--i": 5 } as CSSProperties} className="rise text-xl tracking-[-1px] text-ink">work/</h2>
+        <section id="work" aria-labelledby="work-title" className="section-line pt-28 lg:pt-[calc(200*var(--u))]">
+          <h2 id="work-title" style={{ "--i": 5 } as CSSProperties} className="rise text-xl tracking-[calc(-1*var(--u))] text-ink">work/</h2>
           <div className="fade-in">
             <WorkTabs
               snippets={<CardRows rows={snippets} variant="work" />}

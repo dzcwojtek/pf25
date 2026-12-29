@@ -27,14 +27,15 @@
 @custom-variant touch (@media (hover: none), (max-width: 767.98px));
 
 :root {
-  --col: 740px;
   /*
-   * Tile sections can be wider than the text (--tiles is set in settings.ts). --tiles-w is what fits on this
-   * screen, next to the side menu. --frame-l and --frame-r place the vertical guide lines, from the centre.
+   * The middle section scales as one. --u is one design pixel there: 1px normally, more when it is scaled up
+   * (--scale comes from settings.ts), and never more than fits next to the side menu. Phones and tablets don't scale.
+   * --frame-l and --frame-r place the vertical guide lines, from the centre of the screen.
    */
-  --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 40px);
-  --frame-l: max(var(--col) / 2 + 191px, var(--tiles-w) / 2 + 24px);
-  --frame-r: max(var(--col) / 2 + 110px, var(--tiles-w) / 2 + 24px);
+  --u: 0.0625rem;
+  --col: calc(740 * var(--u));
+  --frame-l: max(561px, var(--col) / 2 + 24px);
+  --frame-r: max(480px, var(--col) / 2 + 24px);
   --dash: #c3c5c9;
   --btn: #202124;
   --btn-hover: #484a50;
@@ -44,9 +45,10 @@
   --hue-1: #4b2be0; --hue-2: #c21fc9; --hue-3: #e8432c; --hue-4: #0b7fd6;
   color-scheme: light;
 }
-/* Room for the side menu */
-@media (min-width: 1024px) { :root { --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 270px); } }
-@media (min-width: 1330px) { :root { --tiles-w: min(max(var(--tiles, 740px), var(--col)), 100vw - 328px); } }
+@media (min-width: 1024px) { :root { --u: min(var(--scale, 0.0625rem), (100vw - 270px) / 740); } }
+@media (min-width: 1330px) { :root { --u: min(var(--scale, 0.0625rem), (100vw - 328px) / 740); } }
+/* As a real length, so scripts can read its size in px */
+@property --u { syntax: "<length>"; inherits: true; initial-value: 1px; }
 
 /* Tiles keep their light backgrounds in dark mode, because the artwork inside is drawn on light grey */
 :root[data-theme="dark"] {
@@ -78,14 +80,20 @@
 }
 
 @layer components {
-  /* The 740px reading column, centred, with room for the side menu on narrower laptops */
-  .column { width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative; }
+  /* The reading column, 740px wide at normal size, centred, with room for the side menu on narrower laptops */
+  .column {
+    width: min(var(--col), 100vw - 40px); margin-inline: auto; position: relative;
+    font-size: calc(16 * var(--u));
+    /* Tailwind's own sizes (p-4, text-xl, …), in the scaling unit */
+    --spacing: calc(4 * var(--u));
+    --text-xs: calc(12 * var(--u)); --text-sm: calc(14 * var(--u)); --text-base: calc(16 * var(--u));
+    --text-lg: calc(18 * var(--u)); --text-xl: calc(20 * var(--u)); --text-2xl: calc(24 * var(--u));
+    --radius-lg: calc(8 * var(--u)); --radius-xl: calc(12 * var(--u)); --radius-2xl: calc(16 * var(--u)); --radius-3xl: calc(24 * var(--u));
+  }
   .side-menu { left: max(28px, calc(50vw - var(--frame-l) - 104px)); }
-  .tiles { width: var(--tiles-w); margin-left: calc((100% - var(--tiles-w)) / 2); }
   .frame-line { position: fixed; inset-block: 0; border-left: 1px dashed var(--color-line); pointer-events: none; display: none; }
   @media (min-width: 1024px) and (max-width: 1329.98px) {
     .column { width: min(var(--col), 100vw - 270px); margin-inline: 210px auto; }
-    .tiles { margin-left: 0; } /* the menu is on the left, so tiles only grow to the right */
   }
   @media (min-width: 1330px) {
     .frame-line { display: block; }
@@ -109,15 +117,15 @@
   .note-grid > li, .section-line { position: relative; }
   .note-grid > li::before { top: 0; }
   .note-grid > li:last-child::after { bottom: 0; }
-  .talk-line + .talk-line::before { top: -40px; }
+  .talk-line + .talk-line::before { top: calc(-40 * var(--u)); }
   .section-line::before { top: 64px; z-index: 0; }
   @media (min-width: 768px) {
     /* Two notes share a row, so one line spans both */
     .note-grid > li:nth-child(even)::before { content: none; }
-    .note-grid > li:nth-child(odd)::before { left: calc(-4% - 0.32px); width: calc(208% + 16.64px); }
-    .note-grid > li:last-child::after { left: auto; right: calc(-4% - 0.32px); width: calc(208% + 16.64px); }
+    .note-grid > li:nth-child(odd)::before { left: calc(-4% - 0.32 * var(--u)); width: calc(208% + 16.64 * var(--u)); }
+    .note-grid > li:last-child::after { left: auto; right: calc(-4% - 0.32 * var(--u)); width: calc(208% + 16.64 * var(--u)); }
   }
-  @media (min-width: 1024px) { .section-line::before { top: 100px; } }
+  @media (min-width: 1024px) { .section-line::before { top: calc(100 * var(--u)); } }
   @media (min-width: 1330px) { .section-line::before { left: calc(50% - var(--frame-l)); width: calc(var(--frame-l) + var(--frame-r)); } }
 
   /* The dashed stroke every clickable text gets on hover */
@@ -170,19 +178,19 @@
   .debug :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   /* Work and case cards */
-  .grid-row { display: grid; gap: 16px; }
+  .grid-row { display: grid; gap: calc(16 * var(--u)); }
   /* On phones the projects stack, with 80px between one's text and the next tile (16px of it is the text's own padding) */
   @media (max-width: 767.98px) { .work-rows, .work-rows .grid-row { gap: 64px !important; } }
   .card { display: flex; flex-direction: column; min-width: 0; }
   .card-box {
-    position: relative; flex: 1; overflow: hidden; isolation: isolate; border-radius: 28px; background: #f0f0f2;
+    position: relative; flex: 1; overflow: hidden; isolation: isolate; border-radius: calc(28 * var(--u)); background: #f0f0f2;
     transition: border-radius 0.25s var(--ease-glide), box-shadow 0.25s ease-out, transform 0.25s var(--ease-glide);
   }
   .card-box::before { content: ""; display: block; padding-top: var(--ratio, 100%); }
   .card-box::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px #0000000d; }
   @media (min-width: 768px) {
     .grid-row { grid-template-columns: var(--cols, 1fr); }
-    .card-box { border-radius: 40px; }
+    .card-box { border-radius: calc(40 * var(--u)); }
     .card.fills .card-box::before { padding-top: 0; }
     .card.tall-left { grid-area: 1 / 1 / 3 / 2; }
     .card.tall-right { grid-area: 1 / 2 / 3 / 3; }
@@ -191,7 +199,7 @@
    * Work cards. On hover the frame opens 2% on every side while the artwork keeps its exact size,
    * so more of it shows. .card-window is always the opened size and is only masked down at rest.
    */
-  .card-box.is-open { overflow: visible; background: none; --radius: 28px; --open: 0.65s var(--ease-glide); }
+  .card-box.is-open { overflow: visible; background: none; --radius: calc(28 * var(--u)); --open: 0.65s var(--ease-glide); }
   .card-box.is-open::after { content: none; }
   .card-tilt { position: absolute; inset: 0; container-type: size; }
   .card-window { position: absolute; inset: -2%; overflow: hidden; background: #f0f0f2; clip-path: inset(1.923% round var(--radius)); transition: clip-path var(--open); }
@@ -247,7 +255,7 @@
   .card-veil { position: absolute; inset: 0; backdrop-filter: blur(0); transition: backdrop-filter 0.55s ease-out; }
   .card-veil::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease-out; background: linear-gradient(#f0f0f200 25%, #f0f0f2f2 75%); }
   .card-veil.is-dark::after { background: linear-gradient(#17181900 25%, #171819e6 75%); }
-  @media (min-width: 768px) { .card-box.is-open { --radius: 40px; } }
+  @media (min-width: 768px) { .card-box.is-open { --radius: calc(40 * var(--u)); } }
   @media (hover: hover) and (min-width: 768px) {
     .card:has(.is-open) { position: relative; }
     .card:has(.is-open):is(:hover, :focus-visible) { z-index: 10; }
@@ -264,7 +272,7 @@
     .card-tilt { transition: scale 0.45s var(--ease-glide); }
     :is(a, [role="button"]).card:active .card-tilt { scale: 0.96; }
   }
-  .card:focus-visible { border-radius: 40px; }
+  .card:focus-visible { border-radius: calc(40 * var(--u)); }
 
   /* Mouse pointer: a triangle that grows into a pill (the shape is drawn in Cursor.tsx). */
   .has-cursor, .has-cursor * { cursor: none !important; }
@@ -286,7 +294,7 @@
   .case-caption::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease-out; background: linear-gradient(#edeff31a, #edeff3e6 68%); }
   .case-caption.is-dark { color: #fff; }
   .case-caption.is-dark::before { background: linear-gradient(#2022261a, #202226e6 68%); }
-  .case-caption p { position: relative; max-width: 680px; padding: 20px; font-size: 14px; line-height: 1.3; translate: 0 20%; opacity: 0; filter: blur(10px); transition: translate var(--text-in), opacity var(--text-fade), filter var(--text-fade); }
+  .case-caption p { position: relative; max-width: calc(680 * var(--u)); padding: calc(20 * var(--u)); font-size: calc(14 * var(--u)); line-height: 1.3; translate: 0 20%; opacity: 0; filter: blur(10px); transition: translate var(--text-in), opacity var(--text-fade), filter var(--text-fade); }
   @media (hover: hover) and (min-width: 768px) {
     .card:hover .case-blur { backdrop-filter: blur(var(--tile-blur, 8px)); }
     .card:hover .case-caption::before { opacity: 1; }
@@ -294,16 +302,21 @@
   }
 
   /* "What was left out" tiles */
-  .note { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 270px; padding: 24px; border-radius: 28px; background: var(--color-tag); box-shadow: inset 0 0 0 1px #0000000a; transition: scale 0.5s var(--ease-glide), background 0.4s; }
-  .note-emoji { width: fit-content; font-size: 40px; line-height: 1; transform-origin: 50% 100%; transition: transform 0.6s var(--ease-pop); }
+  .note { display: flex; flex-direction: column; justify-content: space-between; gap: calc(40 * var(--u)); min-height: calc(270 * var(--u)); padding: calc(24 * var(--u)); border-radius: calc(28 * var(--u)); background: var(--color-tag); box-shadow: inset 0 0 0 1px #0000000a; transition: scale 0.5s var(--ease-glide), background 0.4s; }
+  .note-emoji { width: fit-content; font-size: calc(40 * var(--u)); line-height: 1; transform-origin: 50% 100%; transition: transform 0.6s var(--ease-pop); }
   .note p::first-letter { text-transform: uppercase; }
   .note.is-cta { background: var(--btn); color: #fff; }
-  @media (min-width: 768px) { .note { padding: 28px; border-radius: 40px; } }
+  @media (min-width: 768px) { .note { padding: calc(28 * var(--u)); border-radius: calc(40 * var(--u)); } }
   @media (hover: hover) {
     .note:hover { scale: 1.015; }
     .note:hover .note-emoji { transform: translateY(-6px) rotate(-8deg) scale(1.12); }
     .note.is-cta:hover { background: var(--btn-hover); }
   }
+
+  /* Showreel: every frame keeps its own proportions and is as large as fits in this box */
+  .reel { --reel-h: min(640 * var(--u), 100svh - 120px); width: min(960 * var(--u), 100vw - 40px); height: var(--reel-h); }
+  .reel-frame { position: absolute; inset: 0; margin: auto; overflow: hidden; border-radius: calc(24 * var(--u)); background: var(--color-mist); }
+  @media (min-width: 1024px) { .reel { width: min(960 * var(--u), 100vw - 270px); } }
 
   /* Cards that open from the underlined words in the bio */
   .peek { white-space: nowrap; text-decoration: underline dotted #a9abb0; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
@@ -316,7 +329,7 @@
   .peek-word > span { border-radius: 10px; outline: 1px dashed var(--dash); outline-offset: 5px; }
   /* A small pop: rises a little, bounces just past full size and swings into its tilt */
   .peek-card {
-    overflow: hidden; border-radius: 32px; background: #2b2c30; rotate: var(--tilt); /* random, set in Peek.tsx */
+    overflow: hidden; border-radius: calc(32 * var(--u)); background: #2b2c30; rotate: var(--tilt); /* random, set in Peek.tsx */
     animation: peek 0.42s var(--ease-spring) backwards, fade 0.12s ease-out backwards;
     transition: scale 0.12s ease-out, rotate 0.12s ease-out, opacity 0.1s linear;
     box-shadow: 0 20px 5px -16px #0000001a, 0 56px 48px -24px #0003, 0 40px 24px -20px #0000001a;
@@ -325,7 +338,7 @@
   .peek-card img[data-ready="false"] { opacity: 0; }
   .peek-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff3; }
   /* Shades the top of the picture so white text stays readable */
-  .peek-card p { position: relative; padding: 18px 20px 56px; color: #fff; font-size: 16px; line-height: 1.3; letter-spacing: -0.6px; background: linear-gradient(#00000080, #0000004d 60%, #0000); }
+  .peek-card p { position: relative; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(56 * var(--u)); color: #fff; font-size: calc(16 * var(--u)); line-height: 1.3; letter-spacing: calc(-0.6 * var(--u)); background: linear-gradient(#00000080, #0000004d 60%, #0000); }
   .peek-word[data-open="false"], .peek-card[data-open="false"] { opacity: 0; }
   .peek-card[data-open="false"] {
     scale: 0.96; rotate: calc(var(--tilt) * 0.25);
@@ -352,9 +365,9 @@
    * (--n is the place in line) with a springy overshoot, and swell slightly before they shrink away.
    */
   .talk-pic {
-    /* Grows with the tile width, as far as the space beside the text allows */
-    --pic: max(250px, min(250px + (var(--tiles-w) - var(--col)) * 0.35, 50vw - var(--col) / 2 - 40px));
-    position: absolute; z-index: 20; width: var(--pic); aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; pointer-events: none; background: #e9eaec;
+    /* Scales too, as far as the space beside the text allows */
+    --pic: max(150px, min(250 * var(--u), 50vw - var(--col) / 2 - 40px));
+    position: absolute; z-index: 20; width: var(--pic); aspect-ratio: 16 / 9; border-radius: calc(20 * var(--u)); overflow: hidden; pointer-events: none; background: #e9eaec;
     box-shadow: 0 20px 30px -12px #0003, inset 0 0 0 0.5px #0000001f; opacity: 0; visibility: hidden; transform: translateY(26px) scale(0.4) rotate(0deg);
     --wait: calc(var(--n) * 30ms);
     transition: transform 0.26s cubic-bezier(0.6, -0.55, 0.8, 0.3) var(--wait), opacity 0.1s linear calc(var(--wait) + 0.16s), visibility 0s linear calc(var(--wait) + 0.26s);
